@@ -7,6 +7,7 @@ import SortCss from 'postcss-sort-media-queries';
 export default defineConfig(({ command }) => {
   return {
     base: '/goit-js-hw-11/',
+    outDir: 'dist',
     define: {
       global: 'window',
     },

@@ -10,16 +10,12 @@ import {
 } from './js/render-functions.js';
 
 const form = document.querySelector('.form');
-const input = form.elements['search-text'];
 
-form.addEventListener('submit', onSearch);
-
-function onSearch(e) {
+form.addEventListener('submit', async e => {
   e.preventDefault();
+  const searchText = e.currentTarget.elements['search-text'].value.trim();
 
-  const query = input.value.trim();
-
-  if (query.length < 1) {
+  if (!searchText) {
     iziToast.info({
       message: 'Search field is empty. Please type a keyword.',
       position: 'topRight',
@@ -31,27 +27,26 @@ function onSearch(e) {
   clearGallery();
   showLoader();
 
-  getImagesByQuery(query)
-    .then(hits => {
-      if (!hits.length) {
-        iziToast.warning({
-          message:
-            'Sorry, there are no images matching your search query. Please try again!',
-          position: 'topRight',
-          timeout: 4000,
-        });
-        return;
-      }
-      createGallery(hits);
-    })
-    .catch(() => {
-      iziToast.error({
-        message: 'Network error. Please try later.',
+  try {
+    const images = await getImagesByQuery(searchText);
+    if (!images.length) {
+      iziToast.warning({
+        message:
+          'Sorry, there are no images matching your search query. Please try again!',
         position: 'topRight',
         timeout: 4000,
       });
-    })
-    .finally(() => {
-      hideLoader();
+      return;
+    }
+    createGallery(images);
+  } catch (error) {
+    iziToast.error({
+      message: 'Network error. Please try later.',
+      position: 'topRight',
+      timeout: 4000,
     });
-}
+    console.error(error);
+  } finally {
+    hideLoader();
+  }
+});
